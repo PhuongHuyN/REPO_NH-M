@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mô phỏng trực quan luồng Frontend, Backend, SQL Server và IoT của FreshVend">
+  <title>FreshVend — Mô phỏng luồng hệ thống</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="FreshVend">
+      <span class="brand-mark">FV</span>
+      <span>
+        <strong>FreshVend</strong>
+        <small>System Flow Lab</small>
+      </span>
+    </a>
+    <div class="truth-label">
+      <span class="truth-dot"></span>
+      Mô phỏng phần mềm · Không có phần cứng thật
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <p class="eyebrow">BẢN ĐỒ TƯƠNG TÁC</p>
+        <h1>Nhìn thấy dữ liệu đi qua<br><span>toàn bộ FreshVend.</span></h1>
+        <p class="lead">Chọn một tình huống để theo dõi Khách hàng, Kiosk, Backend, SQL Server, thiết bị IoT mô phỏng và Admin phối hợp theo từng bước.</p>
+      </div>
+      <dl class="runtime-facts">
+        <div><dt>Kiến trúc</dt><dd>Modular monolith</dd></div>
+        <div><dt>Giao tiếp</dt><dd>REST + JSON + SSE</dd></div>
+        <div><dt>Database</dt><dd>SQL Server 2022</dd></div>
+        <div><dt>Thiết bị</dt><dd>ESP32 simulator</dd></div>
+      </dl>
+    </section>
+
+    <section class="scenario-panel" aria-labelledby="scenario-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">KỊCH BẢN</p>
+          <h2 id="scenario-title">Chọn luồng muốn quan sát</h2>
+        </div>
+        <div class="speed-control">
+          <label for="speed">Tốc độ</label>
+          <select id="speed">
+            <option value="1400">Chậm</option>
+            <option value="850" selected>Vừa</option>
+            <option value="480">Nhanh</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="scenario-buttons" role="group" aria-label="Chọn kịch bản">
+        <button class="scenario active" data-scenario="purchase">
+          <span class="scenario-icon success">✓</span>
+          <span><strong>Mua thành công</strong><small>Thanh toán → servo nhả hàng</small></span>
+        </button>
+        <button class="scenario" data-scenario="jam">
+          <span class="scenario-icon danger">!</span>
+          <span><strong>Kẹt hàng</strong><small>3 lần JAM → tự hoàn tiền</small></span>
+        </button>
+        <button class="scenario" data-scenario="overheat">
+          <span class="scenario-icon warning">°</span>
+          <span><strong>Quá nhiệt</strong><small>10,2°C → DEGRADED + cảnh báo</small></span>
+        </button>
+        <button class="scenario" data-scenario="offline">
+          <span class="scenario-icon neutral">×</span>
+          <span><strong>Mất kết nối</strong><small>Heartbeat quá hạn → OFFLINE</small></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="lab">
+      <div class="map-card">
+        <div class="map-toolbar">
+          <div>
+            <span class="live-indicator"><i></i> LIVE SIMULATION</span>
+            <strong id="flow-name">Luồng mua hàng thành công</strong>
+          </div>
+          <div class="playback">
+            <button id="reset" class="icon-button" title="Đặt lại" aria-label="Đặt lại">↺</button>
+            <button id="step" class="secondary-button">Bước tiếp</button>
+            <button id="play" class="primary-button"><span class="play-icon">▶</span> Chạy mô phỏng</button>
+          </div>
+        </div>
+
+        <div class="system-map" id="system-map">
+          <svg id="connections" aria-hidden="true">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z"></path>
+              </marker>
+            </defs>
+          </svg>
+          <div class="packet" id="packet"><span>{ }</span></div>
+
+          <article class="system-node customer" data-node="customer">
+            <div class="node-top"><span class="node-icon">KH</span><span class="node-state">ACTOR</span></div>
+            <h3>Khách hàng</h3>
+            <p>Chọn sản phẩm, quét QR và nhận hàng.</p>
+            <output>Đang chờ thao tác</output>
+          </article>
+
+          <article class="system-node kiosk" data-node="kiosk">
+            <div class="node-top"><span class="node-icon">FE</span><span class="node-state">FRONTEND</span></div>
+            <h3>Kiosk</h3>
+            <p>HTML, CSS, JavaScript và Bearer JWT.</p>
+            <output>Giao diện sẵn sàng</output>
+          </article>
+
+          <article class="system-node backend" data-node="backend">
+            <div class="node-top"><span class="node-icon">BE</span><span class="node-state">NODE.JS</span></div>
+            <h3>Backend API</h3>
+            <p>Router, validation, RBAC và DB gateway.</p>
+            <output>HTTP :3000</output>
+          </article>
+
+          <article class="system-node database" data-node="database">
+            <div class="node-top"><span class="node-icon">DB</span><span class="node-state">DATA</span></div>
+            <h3>SQL Server</h3>
+            <p>Procedure, view, transaction và dữ liệu bền vững.</p>
+            <output>FreshVendDB</output>
+          </article>
+
+          <article class="system-node simulator" data-node="simulator">
+            <div class="node-top"><span class="node-icon">IoT</span><span class="node-state">SIMULATOR</span></div>
+            <h3>Thiết bị mô phỏng</h3>
+            <p>DHT22, cửa, heartbeat và servo giả lập.</p>
+            <output>Không phải ESP32 thật</output>
+          </article>
+
+          <article class="system-node admin" data-node="admin">
+            <div class="node-top"><span class="node-icon">AD</span><span class="node-state">MONITOR</span></div>
+            <h3>Admin Dashboard</h3>
+            <p>Đội máy, cảnh báo, đơn hàng và báo cáo.</p>
+            <output>SSE mỗi 2 giây</output>
+          </article>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="step-counter">Bước 0 / 12</span>
+            <span id="scenario-result">Sẵn sàng</span>
+          </div>
+          <div class="progress-track"><i id="progress"></i></div>
+        </div>
+      </div>
+
+      <aside class="inspector">
+        <div class="inspector-header">
+          <p class="eyebrow">ĐANG XỬ LÝ</p>
+          <span id="method-badge" class="method idle">IDLE</span>
+        </div>
+        <h2 id="step-title">Nhấn “Chạy mô phỏng”</h2>
+        <p id="step-description">Mỗi bước sẽ cho biết thành phần nào gọi thành phần nào, API hoặc SQL được sử dụng và dữ liệu thay đổi ra sao.</p>
+
+        <div class="technical-box">
+          <div><span>Điểm gọi</span><code id="endpoint">—</code></div>
+          <div><span>Xử lý</span><code id="processor">—</code></div>
+        </div>
+
+        <div class="payload-head">
+          <span>Payload / kết quả minh họa</span>
+          <button id="copy-payload" title="Sao chép payload">Sao chép</button>
+        </div>
+        <pre id="payload">{
+  "status": "ready",
+  "note": "Dữ liệu minh họa"
+}</pre>
+
+        <div class="defense-tip">
+          <strong>Cách nói khi vấn đáp</strong>
+          <p id="defense-text">Simulator kiểm chứng hợp đồng phần mềm giữa thiết bị và server; nó không chứng minh độ chính xác cảm biến hoặc độ tin cậy cơ khí.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="event-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">NHẬT KÝ</p>
+          <h2>Sự kiện của lần mô phỏng</h2>
+        </div>
+        <button id="clear-log" class="text-button">Xóa nhật ký</button>
+      </div>
+      <div id="event-log" class="event-log" aria-live="polite">
+        <div class="empty-log">Chưa có sự kiện. Hãy chạy một kịch bản ở phía trên.</div>
+      </div>
+    </section>
+
+    <section class="layers">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">BẢN CHẤT HỆ THỐNG</p>
+          <h2>Mỗi lớp chịu trách nhiệm gì?</h2>
+        </div>
+      </div>
+      <div class="layer-grid">
+        <article><span>01</span><h3>Frontend</h3><p>Kiosk nhận thao tác khách; Admin trình bày trạng thái. Frontend không tự quyết định còn hàng hay thanh toán thành công.</p><code>app/web/</code></article>
+        <article><span>02</span><h3>Backend</h3><p>Xác thực JWT hoặc Device Key, kiểm input, phân quyền và chuyển yêu cầu sang đối tượng SQL thích hợp.</p><code>app/api/src/</code></article>
+        <article><span>03</span><h3>Database</h3><p>Giữ nguồn dữ liệu chính, khóa tồn kho, transaction, trạng thái đơn, telemetry, cảnh báo và số liệu báo cáo.</p><code>sql/</code></article>
+        <article><span>04</span><h3>IoT Simulator</h3><p>Thay thiết bị vật lý để tạo telemetry, hỏi hàng chờ nhả và báo SUCCESS/JAM qua đúng API thiết bị.</p><code>app/simulator/</code></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>FreshVend · Đồ án Hệ quản trị CSDL</span>
+    <span>Trang mô phỏng chạy độc lập, không gọi API thật.</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
