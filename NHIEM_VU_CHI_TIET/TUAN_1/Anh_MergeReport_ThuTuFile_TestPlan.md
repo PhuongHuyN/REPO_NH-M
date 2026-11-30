@@ -206,6 +206,7 @@ Thực hiện trong SSMS/trình duyệt như cột *Input*; lưu ảnh kết qu�
 
 **Kết quả cần lưu lại:** Link PR.
 
+
 ### 8. TIÊU CHÍ NGHIỆM THU
 - [ ] Tên file khớp bảng MASTER_PLAN
 - [ ] README đúng thực tế
